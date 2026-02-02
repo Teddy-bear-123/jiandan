@@ -17,13 +17,14 @@ endif
 
 SB_DIR = sb.h
 BUILD_DIR = build
+TEST_DIR = test
 
 $(shell mkdir -p $(BUILD_DIR))
 
-.PHONY: all clean sb sb_objects objects
+.PHONY: all clean sb sb_objects objects tests sb_test
 
 # no tests for now ig
-all: sb objects
+all: sb objects tests
 
 sb: $(BUILD_DIR)/sb_c $(BUILD_DIR)/sb_cpp
 
@@ -43,6 +44,13 @@ $(BUILD_DIR)/sb.o: $(SB_DIR)/sb.c $(SB_DIR)/sb.h
 
 $(BUILD_DIR)/sb_cpp.o: $(SB_DIR)/sb.cpp $(SB_DIR)/sb.h
 	$(CXX) $(CXXFLAGS) -I. -c $< -o $@
+
+tests: sb_test
+
+sb_test: $(BUILD_DIR)/sb_test
+
+$(BUILD_DIR)/sb_test: $(TEST_DIR)/sb.c $(SB_DIR)/sb.h
+	$(CC) $(CFLAGS) -I$(SB_DIR) $(TEST_DIR)/sb.c -o $@
 
 clean:
 	rm -rf $(BUILD_DIR)
